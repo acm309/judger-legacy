@@ -66,7 +66,7 @@ const LangSupport JavaLang = {
 const LangSupport PythonLang = {
     "python", "Main.py", "tc.py", "tc.py",
     { "echo", "Nothing to do...", NULL },
-    { "runuser", "-u", "nobody", "--", "python3", "Main.py", NULL },
+    { "runuser", "-u", "nobody", "--", "env", "ONLINE_JUDGE=1", "python", "Main.py", NULL },
     2, 2, true
 };
 

@@ -59,7 +59,9 @@ const LangSupport JavaLang = {
 #else
     { "javac", "-J-Xms128M", "-J-Xmx512M", "Main.java", NULL },
 #endif
-    { "runuser", "-u", "nobody", "--", "java", "-Djava.security.manager", "-Xms128M", "-Xms512M", "-DONLINE_JUDGE=true", "Main", NULL },
+    { "runuser", "-u", "nobody", "--", "java", 
+      "-Djava.security.manager", "-Djava.security.policy=../java.policy", 
+      "-Xms128M", "-Xms512M", "-DONLINE_JUDGE=true", "Main", NULL },
     2, 2, true
 };
 

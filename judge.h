@@ -108,6 +108,7 @@ namespace judge_conf
     const int OJ_RF         = 13;   //Restricted Function
     const int OJ_SE         = 14;   //System Error
     const int OJ_RE_JAVA    = 15;   //Java Run Time Exception
+    const int OJ_SK         = 16;   //Skipped
 
     const int KILO          = 1024;         //1K
     const int MEGA          = KILO*KILO;    //1M

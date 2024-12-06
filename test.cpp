@@ -612,6 +612,9 @@ int main(int argc, char *argv[])
         output_result(judge_conf::OJ_SE, 0, judge_conf::EXIT_PRE_JUDGE);
         return judge_conf::EXIT_PRE_JUDGE;
     }
+
+    bool skip = false;
+
     // char nametmp[1024];
     for (auto &testcase : meta["testcases"])
     {
@@ -628,6 +631,17 @@ int main(int argc, char *argv[])
         problem::input_file = problem::data_dir + "/" + nametmp + ".in";
         problem::output_file_std = problem::data_dir + "/" + nametmp + ".out";
         problem::output_file = problem::temp_dir + "/" + nametmp + ".out";
+
+        if (skip)
+        {
+            json j = json::object();
+            j["uuid"] = nametmp;
+            j["judge"] = judge_conf::OJ_SK;
+            j["time"] = 0;
+            j["memory"] = 0;
+            result.push_back(j);
+            continue;
+        }
 
 #ifdef JUDGE_DEBUG
         problem::Problem_debug();
@@ -784,20 +798,22 @@ int main(int argc, char *argv[])
                     switch (signo)
                     {
                         // TLE
-                        //            case SIGALRM:
+                    case SIGALRM:
                         // LOG_BUG("ALRM");
                     case SIGXCPU:
                         // LOG_BUG("XCPU");
-                        //            case SIGVTALRM:
+                    case SIGVTALRM:
                         // LOG_BUG("TALRM");
                     case SIGKILL:
                         // LOG_BUG("KILL");
                         problem::result = judge_conf::OJ_TLE;
                         problem::time_usage = problem::time_limit;
+                        skip = true;
                         break;
                     // OLE
                     case SIGXFSZ:
                         problem::result = judge_conf::OJ_OLE;
+                        skip = true;
                         break;
                     case SIGSEGV:
                         problem::result = judge_conf::OJ_RE_SEGV;
@@ -851,7 +867,8 @@ int main(int argc, char *argv[])
 
                 // @TODO
                 // Java 以及 Python 的安全性防护
-                if ((judge_conf::LANG_JAVA != problem::lang && judge_conf::LANG_PYTHON != problem::lang) && syscall_id > 0 && (!is_valid_syscall(problem::lang, syscall_id, userexe, regs)))
+                if ((judge_conf::LANG_JAVA != problem::lang && judge_conf::LANG_PYTHON != problem::lang) &&
+                    syscall_id > 0 && (!is_valid_syscall(problem::lang, syscall_id, userexe, regs)))
                 {
                     LOG_WARNING("error for syscall %d", syscall_id);
                     problem::result = judge_conf::OJ_RF;
@@ -879,16 +896,21 @@ int main(int argc, char *argv[])
 
         // LOG_DEBUG("time_usage(%d).", problem::time_usage);
 
+        if (problem::memory_usage > problem::memory_limit)
+        {
+            problem::memory_usage = problem::memory_limit;
+            problem::result = judge_conf::OJ_MLE;
+        }
+
         if (problem::time_usage > problem::time_limit)
         {
             problem::time_usage = problem::time_limit;
             problem::result = judge_conf::OJ_TLE;
         }
 
-        if (problem::memory_usage > problem::memory_limit)
+        if (problem::result == judge_conf::OJ_TLE || problem::result == judge_conf::OJ_MLE)
         {
-            problem::memory_usage = problem::memory_limit;
-            problem::result = judge_conf::OJ_MLE;
+            skip = true;
         }
 
         // if (problem::result != judge_conf::OJ_AC && problem::result != judge_conf::OJ_PE)

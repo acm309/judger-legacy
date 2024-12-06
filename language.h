@@ -32,8 +32,8 @@ const LangSupport CLang = {
     {"gcc","Main.c","-o","Main",
     "-std=c11", "-O2", NULL},
 #else
-    {"gcc", "Main.c", "-o", "Main", "-Wall", "-lm",
-    "--static", "-std=c11", "-DONLINE_JUDGE", "-w", NULL },
+    {"gcc", "Main.c", "-o", "Main", "-Wall", "-lm", "-fmax-errors=3", 
+     "--static", "-std=c11", "-DONLINE_JUDGE", "-w", NULL },
 #endif
     {"./Main", NULL},
     1, 1, false
@@ -45,7 +45,7 @@ const LangSupport CppLang = {
     {"g++","Main.cpp","-o",
     "Main", "-std=c++11", "-O2",NULL},
 #else
-    { "g++", "Main.cpp", "-o", "Main", "-std=c++11",
+    { "g++", "Main.cpp", "-o", "Main", "-std=c++11", "-fmax-errors=3", 
      "-Wall","-lm", "--static", "-DONLINE_JUDGE", "-w", NULL },
 #endif
     {"./Main", NULL},
